@@ -148,6 +148,34 @@ document.addEventListener('DOMContentLoaded', () => {
     goTo(0);
   }
 
+  // Mobile nav toggle
+  const navToggle = document.querySelector('.nav-toggle');
+  const navLinksWrap = document.querySelector('.nav-links');
+
+  const closeNav = () => {
+    if (!navToggle) return;
+    navToggle.setAttribute('aria-expanded', 'false');
+    navLinksWrap.classList.remove('open');
+  };
+
+  if (navToggle && navLinksWrap) {
+    navToggle.addEventListener('click', () => {
+      const isOpen = navToggle.getAttribute('aria-expanded') === 'true';
+      navToggle.setAttribute('aria-expanded', String(!isOpen));
+      navLinksWrap.classList.toggle('open', !isOpen);
+    });
+
+    navLinksWrap.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', closeNav);
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!navToggle.contains(event.target) && !navLinksWrap.contains(event.target)) {
+        closeNav();
+      }
+    });
+  }
+
   // Active nav link on scroll
   const navLinks = Array.from(document.querySelectorAll('.nav-links a'));
   const spySections = navLinks
