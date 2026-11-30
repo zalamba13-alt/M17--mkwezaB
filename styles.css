@@ -108,7 +108,16 @@ body {
 }
 
 .hero-content {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: clamp(2.5rem, 6vw, 5rem);
+  text-align: left;
   animation: float 5s ease-in-out infinite 1s;
+}
+
+.hero-copy {
+  max-width: 640px;
 }
 
 .badge {
@@ -155,7 +164,7 @@ body {
 .hero-links {
   display: flex;
   gap: 1rem;
-  justify-content: center;
+  justify-content: flex-start;
   flex-wrap: wrap;
   animation: fadeInUp 1s ease-out 0.6s both;
 }
@@ -256,14 +265,14 @@ body {
 /* Profile photo */
 .hero-avatar {
   position: relative;
-  width: 150px;
-  height: 150px;
-  margin: 0 auto 1.6rem;
-  padding: 5px;
+  width: clamp(170px, 22vw, 240px);
+  height: clamp(170px, 22vw, 240px);
+  margin: 0;
+  padding: 6px;
   border: none;
   border-radius: 50%;
   background: linear-gradient(135deg, var(--primary), var(--accent));
-  box-shadow: 0 15px 40px var(--glow);
+  box-shadow: 0 20px 50px var(--glow);
   cursor: pointer;
   appearance: none;
   -webkit-appearance: none;
@@ -1452,9 +1461,21 @@ html {
 }
 
 .hero-content {
-  max-width: 850px;
-  margin: 0 auto;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  text-align: center;
+  gap: 2.2rem;
   animation: none;
+}
+
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hero-links {
+  justify-content: center;
 }
 
 .badge {
