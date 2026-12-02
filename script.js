@@ -37,6 +37,24 @@ document.addEventListener('DOMContentLoaded', () => {
     navLinksWrap.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeNav));
   }
 
+  // Scroll reveal (About paragraphs, cards, timeline items, project cards)
+  const revealEls = document.querySelectorAll('.reveal, .reveal-right, .timeline-item, .project-card');
+  if (revealEls.length) {
+    if ('IntersectionObserver' in window) {
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('active');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.15 });
+      revealEls.forEach((el) => revealObserver.observe(el));
+    } else {
+      revealEls.forEach((el) => el.classList.add('active'));
+    }
+  }
+
   // Certificate carousel
   const carousel = document.getElementById('certCarousel');
   if (carousel) {
