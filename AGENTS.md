@@ -1,7 +1,7 @@
 # Project notes
 
-## Contact form
-The portfolio provides client-side validation and posts to `POST /api/contact`. The server validates name, email, and message and returns field-level errors for invalid submissions.
+## Contact
+The contact section has three direct-link buttons (email / GitHub / Instagram, markup `.contact-button`) above a form. The form validates client-side and posts to `POST /api/contact`; on success it opens a confirmation modal (`#contactModal`, `.modal` styles) instead of inline status. Field errors still show inline.
 
 ## Achievements / certificates
 The Achievements section includes a certificate carousel (`#certCarousel`, prev/next + dots) and a lightbox (`#certLightbox`). Both the hero profile photo and certificate thumbnails open the lightbox via `data-lightbox-img` / `data-cert-img`. Logic lives in `script.js`.

@@ -266,27 +266,33 @@
 
       <div class="contact-info">
         <div class="contact-card">
-          <form id="contactForm" class="contact-form" novalidate>
-            <div class="form-grid">
-              <div class="form-field">
-                <label for="contactName">Name</label>
-                <input id="contactName" name="name" type="text" autocomplete="name" minlength="2" maxlength="80" required />
-                <span class="field-error" data-error-for="name"></span>
-              </div>
-              <div class="form-field">
-                <label for="contactEmail">Email</label>
-                <input id="contactEmail" name="email" type="email" autocomplete="email" maxlength="254" required />
-                <span class="field-error" data-error-for="email"></span>
-              </div>
-            </div>
-            <div class="form-field">
-              <label for="contactMessage">Message</label>
-              <textarea id="contactMessage" name="message" rows="5" minlength="10" maxlength="5000" required></textarea>
-              <span class="field-error" data-error-for="message"></span>
-            </div>
-            <button type="submit" class="btn-primary contact-submit">Send Message <span aria-hidden="true">↗</span></button>
-            <div id="contactStatus" class="contact-status" role="status" aria-live="polite"></div>
-          </form>
+          <div class="contact-buttons">
+            <a href="mailto:mphatsomkwezalamba13@gmail.com" class="contact-button">
+              <span class="contact-button-icon" aria-hidden="true">✉️</span>
+              <span class="contact-button-text">
+                <small>Email</small>
+                <strong>mphatsomkwezalamba13@gmail.com</strong>
+              </span>
+              <span class="contact-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a href="https://github.com/zalamba13-alt" target="_blank" rel="noopener noreferrer" class="contact-button">
+              <span class="contact-button-icon" aria-hidden="true">🐙</span>
+              <span class="contact-button-text">
+                <small>GitHub</small>
+                <strong>@zalamba13-alt</strong>
+              </span>
+              <span class="contact-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a href="https://www.instagram.com/khwezi_belt/" target="_blank" rel="noopener noreferrer" class="contact-button">
+              <span class="contact-button-icon" aria-hidden="true">📷</span>
+              <span class="contact-button-text">
+                <small>Instagram</small>
+                <strong>@khwezi_belt</strong>
+              </span>
+              <span class="contact-arrow" aria-hidden="true">↗</span>
+            </a>
+          </div>
+          <button type="button" class="btn-primary contact-open-form" data-contact-open-form>Send a message <span aria-hidden="true">↗</span></button>
         </div>
         <p class="contact-location">Based in Lilongwe, Malawi</p>
       </div>
@@ -300,6 +306,46 @@
       <figcaption id="lightboxCaption"></figcaption>
       <button type="button" class="lightbox-close" data-lightbox-close aria-label="Close">×</button>
     </figure>
+  </div>
+
+  <div class="modal" id="contactModal" hidden role="dialog" aria-modal="true" aria-labelledby="contactModalTitle">
+    <div class="modal-backdrop" data-contact-modal-close></div>
+    <div class="modal-content">
+      <button type="button" class="modal-close" data-contact-modal-close aria-label="Close">×</button>
+      <div class="modal-icon" aria-hidden="true">✓</div>
+      <h3 id="contactModalTitle">Message Sent!</h3>
+      <p>Thanks for reaching out — I'll get back to you soon.</p>
+      <button type="button" class="btn-primary modal-done" data-contact-modal-close>Done</button>
+    </div>
+  </div>
+
+  <div class="modal" id="contactFormModal" hidden role="dialog" aria-modal="true" aria-labelledby="contactFormTitle">
+    <div class="modal-backdrop" data-contact-form-close></div>
+    <div class="modal-content modal-content-form">
+      <button type="button" class="modal-close" data-contact-form-close aria-label="Close">×</button>
+      <h3 id="contactFormTitle">Send a message</h3>
+      <form id="contactForm" class="contact-form" novalidate>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="contactName">Name</label>
+            <input id="contactName" name="name" type="text" autocomplete="name" minlength="2" maxlength="80" required />
+            <span class="field-error" data-error-for="name"></span>
+          </div>
+          <div class="form-field">
+            <label for="contactEmail">Email</label>
+            <input id="contactEmail" name="email" type="email" autocomplete="email" maxlength="254" required />
+            <span class="field-error" data-error-for="email"></span>
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="contactMessage">Message</label>
+          <textarea id="contactMessage" name="message" rows="5" minlength="10" maxlength="5000" required></textarea>
+          <span class="field-error" data-error-for="message"></span>
+        </div>
+        <button type="submit" class="btn-primary contact-submit">Send Message <span aria-hidden="true">↗</span></button>
+        <div id="contactStatus" class="contact-status" role="status" aria-live="polite"></div>
+      </form>
+    </div>
   </div>
 
   <button type="button" id="scrollTop" class="scroll-top" aria-label="Back to top">↑</button>

@@ -962,6 +962,15 @@ body {
   transform: translate(2px, -2px);
 }
 
+.contact-button-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.contact-button strong {
+  overflow-wrap: anywhere;
+}
+
 .contact-location {
   text-align: center;
   color: var(--text-muted);
@@ -1727,3 +1736,83 @@ footer {
 .contact-status.success { color: #86efac; }
 .contact-status.error { color: #fca5a5; }
 @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+
+/* ========== MODAL (contact success pop-up) ========== */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+}
+.modal[hidden] {
+  display: none;
+}
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 8, 16, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.modal-content {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  background: #14141f;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  padding: 2.6rem 2rem 2.1rem;
+  text-align: center;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+  animation: scaleIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.modal-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 1.25rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  color: #fff;
+  font-size: 1.8rem;
+  font-weight: 700;
+  box-shadow: 0 12px 30px var(--glow);
+}
+.modal-content h3 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  color: var(--text);
+}
+.modal-content p {
+  color: var(--text-muted);
+  margin-bottom: 1.75rem;
+}
+.modal-done {
+  width: 100%;
+}
+.modal-close {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.modal-close:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}

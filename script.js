@@ -123,6 +123,25 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Contact success modal
+  const contactModal = document.getElementById('contactModal');
+  const openContactModal = () => {
+    if (!contactModal) return;
+    contactModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+  };
+  const closeContactModal = () => {
+    if (!contactModal) return;
+    contactModal.hidden = true;
+    document.body.style.overflow = '';
+  };
+  if (contactModal) {
+    contactModal.querySelectorAll('[data-contact-modal-close]').forEach((el) => el.addEventListener('click', closeContactModal));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !contactModal.hidden) closeContactModal();
+    });
+  }
+
   // Contact form
   const contactForm = document.getElementById('contactForm');
   if (contactForm) {
@@ -175,7 +194,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const data = await res.json();
         if (res.ok && data.success) {
           contactForm.reset();
-          if (status) { status.textContent = data.message; status.className = 'contact-status success'; }
+          clearErrors();
+          if (status) { status.textContent = ''; status.className = 'contact-status'; }
+          openContactModal();
         } else {
           if (data.errors) {
             Object.keys(data.errors).forEach((key) => {
