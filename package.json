@@ -1,7 +1,7 @@
 {
   "name": "resume-website",
   "version": "1.0.0",
-  "description": "Personal resume website with Express backend",
+  "description": "Personal portfolio with Vercel serverless contact API and Supabase storage",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

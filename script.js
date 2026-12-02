@@ -3,10 +3,10 @@ document.documentElement.classList.add('js-enabled');
 document.addEventListener('DOMContentLoaded', () => {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const contactModalStyles = document.createElement('link');
-  contactModalStyles.rel = 'stylesheet';
-  contactModalStyles.href = 'modal.css';
-  document.head.appendChild(contactModalStyles);
+  const modalStyles = document.createElement('link');
+  modalStyles.rel = 'stylesheet';
+  modalStyles.href = 'modal.css';
+  document.head.appendChild(modalStyles);
 
   document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
     anchor.addEventListener('click', (event) => {
@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const navToggle = document.querySelector('.nav-toggle');
   const navLinksWrap = document.querySelector('.nav-links');
   const closeNav = () => {
-    if (!navToggle) return;
+    if (!navToggle || !navLinksWrap) return;
     navToggle.setAttribute('aria-expanded', 'false');
     navLinksWrap.classList.remove('open');
   };
@@ -59,33 +59,31 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Restore the original achievements and certificate carousel.
-  const achievementsSection = document.getElementById('achievements');
-  const timeline = achievementsSection && achievementsSection.querySelector('.timeline');
-  if (timeline) {
-    timeline.innerHTML = `
-      <div class="timeline-item">
-        <h3>1st Place – Regional Science Fair</h3>
-        <p class="date">2025</p>
-        <p>Built an AI-powered study assistant app that helps students organize notes.</p>
-      </div>
-      <div class="timeline-item">
-        <h3>Captain – School Soccer Team</h3>
-        <p class="date">2024 – Present</p>
-        <p>Led the team to the district finals and organized weekly practice sessions.</p>
-      </div>
-      <div class="timeline-item">
-        <h3>Dean’s List</h3>
-        <p class="date">2024 &amp; 2025</p>
-        <p>Maintained a 3.9+ GPA while balancing academics and extracurricular activities.</p>
-      </div>
-      <div class="timeline-item">
-        <h3>Volunteer of the Year</h3>
-        <p class="date">2025</p>
-        <p>Contributed 120+ hours teaching coding basics to younger students at the local library.</p>
-      </div>`;
-  }
+  // Contact cards use lightweight inline SVGs instead of emoji or image assets.
+  const iconPaths = {
+    Email: '<rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path>',
+    GitHub: '<path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 6v-3.9a3.4 3.4 0 0 0-.9-2.7c3-.3 6.1-1.5 6.1-6.7a5.2 5.2 0 0 0-1.4-3.6 4.8 4.8 0 0 0-.1-3.6s-1.1-.3-3.7 1.4a13 13 0 0 0-6.7 0C5.7 1.2 4.6 1.5 4.6 1.5a4.8 4.8 0 0 0-.1 3.6 5.2 5.2 0 0 0-1.4 3.6c0 5.2 3.1 6.4 6.1 6.7a3.4 3.4 0 0 0-.9 2.7V22"></path>',
+    Instagram: '<rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r=".7" fill="currentColor" stroke="none"></circle>'
+  };
+  document.querySelectorAll('.contact-button').forEach((button) => {
+    const label = button.querySelector('small')?.textContent.trim();
+    const icon = button.querySelector('.contact-button-icon');
+    if (!icon || !iconPaths[label]) return;
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', '22');
+    svg.setAttribute('height', '22');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.8');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = iconPaths[label];
+    icon.replaceChildren(svg);
+  });
 
+  // Certificate carousel.
   const carousel = document.getElementById('certCarousel');
   if (carousel) {
     const track = carousel.querySelector('.cert-track');
@@ -93,34 +91,34 @@ document.addEventListener('DOMContentLoaded', () => {
     const nextBtn = carousel.querySelector('.cert-next');
     const dotsWrap = carousel.querySelector('.cert-dots');
     const cards = Array.from(track.children);
-    const count = cards.length;
+    const dots = [];
     let current = 0;
 
-    const goTo = (i) => {
-      current = Math.max(0, Math.min(count - 1, i));
+    const goTo = (index) => {
+      current = Math.max(0, Math.min(cards.length - 1, index));
       track.style.transform = `translateX(${-current * 100}%)`;
-      dots.forEach((d, idx) => d.classList.toggle('active', idx === current));
+      dots.forEach((dot, i) => dot.classList.toggle('active', i === current));
     };
 
-    cards.forEach((_, i) => {
+    cards.forEach((_, index) => {
       const dot = document.createElement('button');
       dot.type = 'button';
       dot.className = 'cert-dot';
-      dot.setAttribute('aria-label', `Go to certificate ${i + 1}`);
-      dot.addEventListener('click', () => goTo(i));
+      dot.setAttribute('aria-label', `Go to certificate ${index + 1}`);
+      dot.addEventListener('click', () => goTo(index));
       dotsWrap.appendChild(dot);
+      dots.push(dot);
     });
-    const dots = Array.from(dotsWrap.children);
 
-    prevBtn.addEventListener('click', () => goTo(current - 1));
-    nextBtn.addEventListener('click', () => goTo(current + 1));
-    goTo(0);
+    if (prevBtn) prevBtn.addEventListener('click', () => goTo(current - 1));
+    if (nextBtn) nextBtn.addEventListener('click', () => goTo(current + 1));
+    if (cards.length) goTo(0);
   }
 
+  // Lightbox (profile photo + certificates).
   const lightbox = document.getElementById('certLightbox');
   const lightboxImg = document.getElementById('lightboxImg');
   const lightboxCaption = document.getElementById('lightboxCaption');
-
   const openLightbox = (src, title) => {
     if (!lightbox) return;
     lightboxImg.src = src;
@@ -129,87 +127,92 @@ document.addEventListener('DOMContentLoaded', () => {
     lightbox.hidden = false;
     document.body.style.overflow = 'hidden';
   };
-
   const closeLightbox = () => {
     if (!lightbox) return;
     lightbox.hidden = true;
     document.body.style.overflow = '';
   };
-
   document.querySelectorAll('[data-lightbox-img], [data-cert-img]').forEach((trigger) => {
     trigger.addEventListener('click', () => {
-      const src = trigger.dataset.lightboxImg || trigger.dataset.certImg;
-      const title = trigger.dataset.lightboxTitle || trigger.dataset.certTitle;
-      openLightbox(src, title);
+      openLightbox(trigger.dataset.lightboxImg || trigger.dataset.certImg,
+        trigger.dataset.lightboxTitle || trigger.dataset.certTitle);
     });
   });
-
   if (lightbox) {
     lightbox.querySelectorAll('[data-lightbox-close]').forEach((el) => el.addEventListener('click', closeLightbox));
   }
 
   const contactFormModal = document.getElementById('contactFormModal');
-  const contactFormOpeners = document.querySelectorAll('[data-contact-open-form]');
-  let lastContactOpener = null;
+  const contactModal = document.getElementById('contactModal');
+  const openers = document.querySelectorAll('[data-contact-open-form]');
+  let lastOpener = null;
 
-  const openContactFormModal = (opener) => {
-    if (!contactFormModal) return;
-    lastContactOpener = opener || document.activeElement;
-    contactFormModal.hidden = false;
-    document.body.style.overflow = 'hidden';
-    const firstField = contactFormModal.querySelector('input, textarea');
-    if (firstField) firstField.focus();
-  };
-
-  const closeContactFormModal = (restoreFocus = true) => {
+  const closeFormModal = (restoreFocus = true) => {
     if (!contactFormModal) return;
     contactFormModal.hidden = true;
     document.body.style.overflow = '';
-    if (restoreFocus && lastContactOpener) lastContactOpener.focus();
+    if (restoreFocus && lastOpener) lastOpener.focus();
   };
-
-  contactFormOpeners.forEach((opener) => {
-    opener.addEventListener('click', () => openContactFormModal(opener));
-  });
-
+  openers.forEach((opener) => opener.addEventListener('click', () => {
+    lastOpener = opener;
+    contactFormModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    contactFormModal.querySelector('input, textarea')?.focus();
+  }));
   if (contactFormModal) {
-    contactFormModal.querySelectorAll('[data-contact-form-close]').forEach((el) => {
-      el.addEventListener('click', () => closeContactFormModal());
-    });
+    contactFormModal.querySelectorAll('[data-contact-form-close]').forEach((el) => el.addEventListener('click', () => closeFormModal()));
   }
 
-  const contactModal = document.getElementById('contactModal');
-  const openContactModal = () => {
-    if (!contactModal) return;
-    contactModal.hidden = false;
-    document.body.style.overflow = 'hidden';
-  };
-  const closeContactModal = () => {
+  const closeSuccessModal = () => {
     if (!contactModal) return;
     contactModal.hidden = true;
     document.body.style.overflow = '';
+    lastOpener?.focus();
+  };
+  const openSuccessModal = () => {
+    if (!contactModal) return;
+    contactModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    contactModal.querySelector('[data-contact-modal-close]')?.focus();
   };
   if (contactModal) {
-    contactModal.querySelectorAll('[data-contact-modal-close]').forEach((el) => el.addEventListener('click', closeContactModal));
+    contactModal.querySelectorAll('[data-contact-modal-close]').forEach((el) => el.addEventListener('click', closeSuccessModal));
   }
 
+  // Keep keyboard users inside whichever dialog is currently open.
   document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape') return;
-    if (contactFormModal && !contactFormModal.hidden) closeContactFormModal();
-    if (contactModal && !contactModal.hidden) closeContactModal();
-    if (lightbox && !lightbox.hidden) closeLightbox();
+    if (event.key === 'Escape') {
+      if (contactFormModal && !contactFormModal.hidden) closeFormModal();
+      if (contactModal && !contactModal.hidden) closeSuccessModal();
+      if (lightbox && !lightbox.hidden) closeLightbox();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const dialog = contactModal && !contactModal.hidden ? contactModal
+      : contactFormModal && !contactFormModal.hidden ? contactFormModal : null;
+    if (!dialog) return;
+    const focusable = Array.from(dialog.querySelectorAll('button:not([disabled]), input:not([disabled]), textarea:not([disabled]), a[href]'))
+      .filter((element) => element.offsetParent !== null);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
   });
 
   const contactForm = document.getElementById('contactForm');
   if (contactForm) {
     const status = document.getElementById('contactStatus');
     const submitButton = contactForm.querySelector('button[type="submit"]');
-
     const clearErrors = () => {
       contactForm.querySelectorAll('.field-error').forEach((el) => { el.textContent = ''; });
       contactForm.querySelectorAll('[aria-invalid="true"]').forEach((el) => el.removeAttribute('aria-invalid'));
     };
-
     const validateField = (field) => {
       const value = field.value.trim();
       let error = '';
@@ -232,45 +235,38 @@ document.addEventListener('DOMContentLoaded', () => {
     contactForm.addEventListener('submit', async (event) => {
       event.preventDefault();
       clearErrors();
-      const fields = contactForm.querySelectorAll('input, textarea');
-      const valid = Array.from(fields).every(validateField);
-      if (!valid) {
-        const firstInvalid = contactForm.querySelector('[aria-invalid="true"]');
-        if (firstInvalid) firstInvalid.focus();
+      const fields = Array.from(contactForm.querySelectorAll('input, textarea'));
+      if (!fields.every(validateField)) {
+        contactForm.querySelector('[aria-invalid="true"]')?.focus();
         return;
       }
-
-      const payload = {};
-      fields.forEach((field) => { payload[field.name] = field.value.trim(); });
-
+      const payload = Object.fromEntries(fields.map((field) => [field.name, field.value.trim()]));
       if (status) { status.textContent = 'Sending…'; status.className = 'contact-status'; }
       if (submitButton) submitButton.disabled = true;
 
       try {
-        const res = await fetch('/api/contact', {
+        const response = await fetch('/api/contact', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
-        const data = await res.json();
-        if (res.ok && data.success) {
+        const data = await response.json();
+        if (response.ok && data.success) {
           contactForm.reset();
           clearErrors();
           if (status) { status.textContent = ''; status.className = 'contact-status'; }
-          closeContactFormModal(false);
-          openContactModal();
+          closeFormModal(false);
+          openSuccessModal();
         } else {
-          if (data.errors) {
-            Object.keys(data.errors).forEach((key) => {
-              const errorEl = contactForm.querySelector(`[data-error-for="${key}"]`);
-              const field = contactForm.elements.namedItem(key);
-              if (errorEl) errorEl.textContent = data.errors[key];
-              if (field) field.setAttribute('aria-invalid', 'true');
-            });
-          }
+          Object.entries(data.errors || {}).forEach(([key, message]) => {
+            const errorEl = contactForm.querySelector(`[data-error-for="${key}"]`);
+            const field = contactForm.elements.namedItem(key);
+            if (errorEl) errorEl.textContent = message;
+            if (field) field.setAttribute('aria-invalid', 'true');
+          });
           if (status) { status.textContent = data.message || 'Something went wrong.'; status.className = 'contact-status error'; }
         }
-      } catch (err) {
+      } catch (error) {
         if (status) { status.textContent = 'Network error — please try again.'; status.className = 'contact-status error'; }
       } finally {
         if (submitButton) submitButton.disabled = false;
