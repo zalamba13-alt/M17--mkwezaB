@@ -3,7 +3,6 @@ document.documentElement.classList.add('js-enabled');
 document.addEventListener('DOMContentLoaded', () => {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Load the dedicated styles for the contact dialogs.
   const contactModalStyles = document.createElement('link');
   contactModalStyles.rel = 'stylesheet';
   contactModalStyles.href = 'modal.css';
@@ -43,7 +42,6 @@ document.addEventListener('DOMContentLoaded', () => {
     navLinksWrap.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeNav));
   }
 
-  // Scroll reveal (About paragraphs, cards, timeline items, project cards)
   const revealEls = document.querySelectorAll('.reveal, .reveal-right, .timeline-item, .project-card');
   if (revealEls.length) {
     if ('IntersectionObserver' in window) {
@@ -61,36 +59,33 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // The original timeline/certificate entries were template examples, not verified personal achievements.
-  // Replace them with milestones supported by the portfolio and remove the sample certificates.
+  // Restore the original achievements and certificate carousel.
   const achievementsSection = document.getElementById('achievements');
   const timeline = achievementsSection && achievementsSection.querySelector('.timeline');
   if (timeline) {
-    const eyebrow = achievementsSection.querySelector('.section-eyebrow');
-    const heading = achievementsSection.querySelector('h2');
-    if (eyebrow) eyebrow.textContent = '03 · Learning Journey';
-    if (heading) heading.textContent = 'My Learning Journey';
     timeline.innerHTML = `
       <div class="timeline-item">
-        <h3>Studying Information Technology</h3>
-        <p class="date">Level 4 · Expected graduation 2028</p>
-        <p>Currently studying at the National College of Information and Technology in Lilongwe.</p>
+        <h3>1st Place – Regional Science Fair</h3>
+        <p class="date">2025</p>
+        <p>Built an AI-powered study assistant app that helps students organize notes.</p>
       </div>
       <div class="timeline-item">
-        <h3>Building practical projects</h3>
-        <p class="date">Ongoing</p>
-        <p>Developing a personal portfolio, a StudyBuddy learning-tool concept, and a school event website.</p>
+        <h3>Captain – School Soccer Team</h3>
+        <p class="date">2024 – Present</p>
+        <p>Led the team to the district finals and organized weekly practice sessions.</p>
       </div>
       <div class="timeline-item">
-        <h3>Growing my development skills</h3>
-        <p class="date">Ongoing</p>
-        <p>Practising HTML, CSS, JavaScript, and GitHub while learning Python, React, and Node.js.</p>
+        <h3>Dean’s List</h3>
+        <p class="date">2024 &amp; 2025</p>
+        <p>Maintained a 3.9+ GPA while balancing academics and extracurricular activities.</p>
+      </div>
+      <div class="timeline-item">
+        <h3>Volunteer of the Year</h3>
+        <p class="date">2025</p>
+        <p>Contributed 120+ hours teaching coding basics to younger students at the local library.</p>
       </div>`;
-    const certificates = achievementsSection.querySelector('.certificates');
-    if (certificates) certificates.remove();
   }
 
-  // Certificate carousel (kept for pages that have real certificate entries).
   const carousel = document.getElementById('certCarousel');
   if (carousel) {
     const track = carousel.querySelector('.cert-track');
@@ -122,7 +117,6 @@ document.addEventListener('DOMContentLoaded', () => {
     goTo(0);
   }
 
-  // Lightbox (profile photo + certificates)
   const lightbox = document.getElementById('certLightbox');
   const lightboxImg = document.getElementById('lightboxImg');
   const lightboxCaption = document.getElementById('lightboxCaption');
@@ -152,12 +146,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (lightbox) {
     lightbox.querySelectorAll('[data-lightbox-close]').forEach((el) => el.addEventListener('click', closeLightbox));
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeLightbox();
-    });
   }
 
-  // Contact dialog controls and keyboard focus management.
   const contactFormModal = document.getElementById('contactFormModal');
   const contactFormOpeners = document.querySelectorAll('[data-contact-open-form]');
   let lastContactOpener = null;
@@ -175,9 +165,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!contactFormModal) return;
     contactFormModal.hidden = true;
     document.body.style.overflow = '';
-    if (restoreFocus && lastContactOpener && typeof lastContactOpener.focus === 'function') {
-      lastContactOpener.focus();
-    }
+    if (restoreFocus && lastContactOpener) lastContactOpener.focus();
   };
 
   contactFormOpeners.forEach((opener) => {
@@ -188,25 +176,18 @@ document.addEventListener('DOMContentLoaded', () => {
     contactFormModal.querySelectorAll('[data-contact-form-close]').forEach((el) => {
       el.addEventListener('click', () => closeContactFormModal());
     });
-    contactFormModal.addEventListener('click', (event) => {
-      if (event.target === contactFormModal) closeContactFormModal();
-    });
   }
 
-  // Contact success modal
   const contactModal = document.getElementById('contactModal');
   const openContactModal = () => {
     if (!contactModal) return;
     contactModal.hidden = false;
     document.body.style.overflow = 'hidden';
-    const doneButton = contactModal.querySelector('[data-contact-modal-close]');
-    if (doneButton) doneButton.focus();
   };
   const closeContactModal = () => {
     if (!contactModal) return;
     contactModal.hidden = true;
     document.body.style.overflow = '';
-    if (lastContactOpener) lastContactOpener.focus();
   };
   if (contactModal) {
     contactModal.querySelectorAll('[data-contact-modal-close]').forEach((el) => el.addEventListener('click', closeContactModal));
@@ -216,9 +197,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (event.key !== 'Escape') return;
     if (contactFormModal && !contactFormModal.hidden) closeContactFormModal();
     if (contactModal && !contactModal.hidden) closeContactModal();
+    if (lightbox && !lightbox.hidden) closeLightbox();
   });
 
-  // Contact form
   const contactForm = document.getElementById('contactForm');
   if (contactForm) {
     const status = document.getElementById('contactStatus');
