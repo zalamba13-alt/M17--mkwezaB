@@ -37,6 +37,75 @@ document.addEventListener('DOMContentLoaded', () => {
     navLinksWrap.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeNav));
   }
 
+  // Certificate carousel
+  const carousel = document.getElementById('certCarousel');
+  if (carousel) {
+    const track = carousel.querySelector('.cert-track');
+    const prevBtn = carousel.querySelector('.cert-prev');
+    const nextBtn = carousel.querySelector('.cert-next');
+    const dotsWrap = carousel.querySelector('.cert-dots');
+    const cards = Array.from(track.children);
+    const count = cards.length;
+    let current = 0;
+
+    cards.forEach((_, i) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'cert-dot';
+      dot.setAttribute('aria-label', `Go to certificate ${i + 1}`);
+      dot.addEventListener('click', () => goTo(i));
+      dotsWrap.appendChild(dot);
+    });
+    const dots = Array.from(dotsWrap.children);
+
+    const goTo = (i) => {
+      current = Math.max(0, Math.min(count - 1, i));
+      track.style.transform = `translateX(${-current * 100}%)`;
+      dots.forEach((d, idx) => d.classList.toggle('active', idx === current));
+    };
+
+    prevBtn.addEventListener('click', () => goTo(current - 1));
+    nextBtn.addEventListener('click', () => goTo(current + 1));
+
+    goTo(0);
+  }
+
+  // Lightbox (profile photo + certificates)
+  const lightbox = document.getElementById('certLightbox');
+  const lightboxImg = document.getElementById('lightboxImg');
+  const lightboxCaption = document.getElementById('lightboxCaption');
+
+  const openLightbox = (src, title) => {
+    if (!lightbox) return;
+    lightboxImg.src = src;
+    lightboxImg.alt = title || '';
+    lightboxCaption.textContent = title || '';
+    lightbox.hidden = false;
+    document.body.style.overflow = 'hidden';
+  };
+
+  const closeLightbox = () => {
+    if (!lightbox) return;
+    lightbox.hidden = true;
+    document.body.style.overflow = '';
+  };
+
+  document.querySelectorAll('[data-lightbox-img], [data-cert-img]').forEach((trigger) => {
+    trigger.addEventListener('click', () => {
+      const src = trigger.dataset.lightboxImg || trigger.dataset.certImg;
+      const title = trigger.dataset.lightboxTitle || trigger.dataset.certTitle;
+      openLightbox(src, title);
+    });
+  });
+
+  if (lightbox) {
+    lightbox.querySelectorAll('[data-lightbox-close]').forEach((el) => el.addEventListener('click', closeLightbox));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+  }
+
+  // Contact form
   const contactForm = document.getElementById('contactForm');
   if (contactForm) {
     const status = document.getElementById('contactStatus');
@@ -67,7 +136,42 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     contactForm.addEventListener('submit', async (event) => {
-      event.preventEvent();
+      event.preventDefault();
+      clearErrors();
+      const fields = contactForm.querySelectorAll('input, textarea');
+      const valid = Array.from(fields).every(validateField);
+      if (!valid) return;
+
+      const payload = {};
+      fields.forEach((field) => { payload[field.name] = field.value.trim(); });
+
+      if (status) { status.textContent = 'Sending…'; status.className = 'contact-status'; }
+      if (submitButton) submitButton.disabled = true;
+
+      try {
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          contactForm.reset();
+          if (status) { status.textContent = data.message; status.className = 'contact-status success'; }
+        } else {
+          if (data.errors) {
+            Object.keys(data.errors).forEach((key) => {
+              const errorEl = contactForm.querySelector(`[data-error-for="${key}"]`);
+              if (errorEl) errorEl.textContent = data.errors[key];
+            });
+          }
+          if (status) { status.textContent = data.message || 'Something went wrong.'; status.className = 'contact-status error'; }
+        }
+      } catch (err) {
+        if (status) { status.textContent = 'Network error — please try again.'; status.className = 'contact-status error'; }
+      } finally {
+        if (submitButton) submitButton.disabled = false;
+      }
     });
   }
 });
