@@ -3,6 +3,12 @@ document.documentElement.classList.add('js-enabled');
 document.addEventListener('DOMContentLoaded', () => {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Load the dedicated styles for the contact dialogs.
+  const contactModalStyles = document.createElement('link');
+  contactModalStyles.rel = 'stylesheet';
+  contactModalStyles.href = 'modal.css';
+  document.head.appendChild(contactModalStyles);
+
   document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
     anchor.addEventListener('click', (event) => {
       const href = anchor.getAttribute('href');
@@ -55,7 +61,36 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Certificate carousel
+  // The original timeline/certificate entries were template examples, not verified personal achievements.
+  // Replace them with milestones supported by the portfolio and remove the sample certificates.
+  const achievementsSection = document.getElementById('achievements');
+  const timeline = achievementsSection && achievementsSection.querySelector('.timeline');
+  if (timeline) {
+    const eyebrow = achievementsSection.querySelector('.section-eyebrow');
+    const heading = achievementsSection.querySelector('h2');
+    if (eyebrow) eyebrow.textContent = '03 · Learning Journey';
+    if (heading) heading.textContent = 'My Learning Journey';
+    timeline.innerHTML = `
+      <div class="timeline-item">
+        <h3>Studying Information Technology</h3>
+        <p class="date">Level 4 · Expected graduation 2028</p>
+        <p>Currently studying at the National College of Information and Technology in Lilongwe.</p>
+      </div>
+      <div class="timeline-item">
+        <h3>Building practical projects</h3>
+        <p class="date">Ongoing</p>
+        <p>Developing a personal portfolio, a StudyBuddy learning-tool concept, and a school event website.</p>
+      </div>
+      <div class="timeline-item">
+        <h3>Growing my development skills</h3>
+        <p class="date">Ongoing</p>
+        <p>Practising HTML, CSS, JavaScript, and GitHub while learning Python, React, and Node.js.</p>
+      </div>`;
+    const certificates = achievementsSection.querySelector('.certificates');
+    if (certificates) certificates.remove();
+  }
+
+  // Certificate carousel (kept for pages that have real certificate entries).
   const carousel = document.getElementById('certCarousel');
   if (carousel) {
     const track = carousel.querySelector('.cert-track');
@@ -65,6 +100,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const cards = Array.from(track.children);
     const count = cards.length;
     let current = 0;
+
+    const goTo = (i) => {
+      current = Math.max(0, Math.min(count - 1, i));
+      track.style.transform = `translateX(${-current * 100}%)`;
+      dots.forEach((d, idx) => d.classList.toggle('active', idx === current));
+    };
 
     cards.forEach((_, i) => {
       const dot = document.createElement('button');
@@ -76,15 +117,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     const dots = Array.from(dotsWrap.children);
 
-    const goTo = (i) => {
-      current = Math.max(0, Math.min(count - 1, i));
-      track.style.transform = `translateX(${-current * 100}%)`;
-      dots.forEach((d, idx) => d.classList.toggle('active', idx === current));
-    };
-
     prevBtn.addEventListener('click', () => goTo(current - 1));
     nextBtn.addEventListener('click', () => goTo(current + 1));
-
     goTo(0);
   }
 
@@ -123,24 +157,66 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Contact dialog controls and keyboard focus management.
+  const contactFormModal = document.getElementById('contactFormModal');
+  const contactFormOpeners = document.querySelectorAll('[data-contact-open-form]');
+  let lastContactOpener = null;
+
+  const openContactFormModal = (opener) => {
+    if (!contactFormModal) return;
+    lastContactOpener = opener || document.activeElement;
+    contactFormModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    const firstField = contactFormModal.querySelector('input, textarea');
+    if (firstField) firstField.focus();
+  };
+
+  const closeContactFormModal = (restoreFocus = true) => {
+    if (!contactFormModal) return;
+    contactFormModal.hidden = true;
+    document.body.style.overflow = '';
+    if (restoreFocus && lastContactOpener && typeof lastContactOpener.focus === 'function') {
+      lastContactOpener.focus();
+    }
+  };
+
+  contactFormOpeners.forEach((opener) => {
+    opener.addEventListener('click', () => openContactFormModal(opener));
+  });
+
+  if (contactFormModal) {
+    contactFormModal.querySelectorAll('[data-contact-form-close]').forEach((el) => {
+      el.addEventListener('click', () => closeContactFormModal());
+    });
+    contactFormModal.addEventListener('click', (event) => {
+      if (event.target === contactFormModal) closeContactFormModal();
+    });
+  }
+
   // Contact success modal
   const contactModal = document.getElementById('contactModal');
   const openContactModal = () => {
     if (!contactModal) return;
     contactModal.hidden = false;
     document.body.style.overflow = 'hidden';
+    const doneButton = contactModal.querySelector('[data-contact-modal-close]');
+    if (doneButton) doneButton.focus();
   };
   const closeContactModal = () => {
     if (!contactModal) return;
     contactModal.hidden = true;
     document.body.style.overflow = '';
+    if (lastContactOpener) lastContactOpener.focus();
   };
   if (contactModal) {
     contactModal.querySelectorAll('[data-contact-modal-close]').forEach((el) => el.addEventListener('click', closeContactModal));
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !contactModal.hidden) closeContactModal();
-    });
   }
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    if (contactFormModal && !contactFormModal.hidden) closeContactFormModal();
+    if (contactModal && !contactModal.hidden) closeContactModal();
+  });
 
   // Contact form
   const contactForm = document.getElementById('contactForm');
@@ -177,7 +253,11 @@ document.addEventListener('DOMContentLoaded', () => {
       clearErrors();
       const fields = contactForm.querySelectorAll('input, textarea');
       const valid = Array.from(fields).every(validateField);
-      if (!valid) return;
+      if (!valid) {
+        const firstInvalid = contactForm.querySelector('[aria-invalid="true"]');
+        if (firstInvalid) firstInvalid.focus();
+        return;
+      }
 
       const payload = {};
       fields.forEach((field) => { payload[field.name] = field.value.trim(); });
@@ -196,12 +276,15 @@ document.addEventListener('DOMContentLoaded', () => {
           contactForm.reset();
           clearErrors();
           if (status) { status.textContent = ''; status.className = 'contact-status'; }
+          closeContactFormModal(false);
           openContactModal();
         } else {
           if (data.errors) {
             Object.keys(data.errors).forEach((key) => {
               const errorEl = contactForm.querySelector(`[data-error-for="${key}"]`);
+              const field = contactForm.elements.namedItem(key);
               if (errorEl) errorEl.textContent = data.errors[key];
+              if (field) field.setAttribute('aria-invalid', 'true');
             });
           }
           if (status) { status.textContent = data.message || 'Something went wrong.'; status.className = 'contact-status error'; }

@@ -5,12 +5,27 @@ const PORT = process.env.PORT || 3000;
 
 app.use(express.json({ limit: '16kb' }));
 
+// Keep this endpoint aligned with the verified learning milestones shown in index.html.
 app.get('/api/achievements', (req, res) => {
   res.json([
-    { id: 1, title: '1st Place - Regional Science Fair', year: 2025, description: 'Built an AI-powered study assistant app.' },
-    { id: 2, title: 'Captain - School Soccer Team', year: '2024-Present', description: 'Led team to district finals.' },
-    { id: 3, title: "Dean's List", year: '2024 & 2025', description: 'Maintained 3.9+ GPA.' },
-    { id: 4, title: 'Volunteer of the Year', year: 2025, description: '120+ hours teaching coding.' }
+    {
+      id: 1,
+      title: 'Studying Information Technology',
+      year: 'Level 4 · Expected graduation 2028',
+      description: 'Currently studying at the National College of Information and Technology in Lilongwe.'
+    },
+    {
+      id: 2,
+      title: 'Building practical projects',
+      year: 'Ongoing',
+      description: 'Developing a personal portfolio, a StudyBuddy learning-tool concept, and a school event website.'
+    },
+    {
+      id: 3,
+      title: 'Growing development skills',
+      year: 'Ongoing',
+      description: 'Practising HTML, CSS, JavaScript, and GitHub while learning Python, React, and Node.js.'
+    }
   ]);
 });
 
@@ -33,7 +48,7 @@ app.post('/api/contact', (req, res) => {
   if (email.length > 254) errors.email = 'Email must be 254 characters or fewer.';
 
   if (message.length < 10) errors.message = 'Please enter at least 10 characters.';
-  if (message.length > 5000) errors.message = 'Message must be 5000 characters or fewer.';
+  if (message.length > 5000) errors.message = 'Message must be 5000 characters or fewer.'
 
   if (Object.keys(errors).length) {
     return res.status(400).json({ success: false, message: 'Please correct the highlighted fields.', errors });
@@ -51,6 +66,7 @@ app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 app.use('/assets', express.static(path.join(__dirname, 'assets')));
 app.get('/styles.css', (req, res) => res.sendFile(path.join(__dirname, 'styles.css')));
 app.get('/responsive.css', (req, res) => res.sendFile(path.join(__dirname, 'responsive.css')));
+app.get('/modal.css', (req, res) => res.sendFile(path.join(__dirname, 'modal.css')));
 app.get('/script.js', (req, res) => res.sendFile(path.join(__dirname, 'script.js')));
 
 app.use('/api', (req, res) => res.status(404).json({ success: false, message: 'API endpoint not found.' }));

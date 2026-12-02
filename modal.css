@@ -1,0 +1,143 @@
+/* Contact form and confirmation dialogs. */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1rem, 4vw, 2rem);
+}
+
+.modal[hidden] {
+  display: none;
+}
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 8, 16, 0.82);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+
+.modal-content {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 440px);
+  max-height: min(90vh, 760px);
+  overflow-y: auto;
+  padding: clamp(1.5rem, 5vw, 2.25rem);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 24px;
+  background: #151524;
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.62);
+  animation: scaleIn 0.25s ease both;
+}
+
+.modal-content-form {
+  width: min(100%, 620px);
+}
+
+.modal-content h3 {
+  margin: 0 2rem 0.65rem 0;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(1.45rem, 4vw, 1.8rem);
+  line-height: 1.25;
+}
+
+.modal-content > p {
+  color: var(--text-muted);
+}
+
+.modal-close {
+  position: absolute;
+  top: 0.8rem;
+  right: 0.8rem;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.modal-close:hover {
+  border-color: var(--primary-light);
+  background: rgba(139, 92, 246, 0.16);
+}
+
+.modal-close:focus-visible,
+.modal-done:focus-visible,
+.contact-submit:focus-visible {
+  outline: 2px solid var(--primary-light);
+  outline-offset: 3px;
+}
+
+.modal-icon {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 1rem;
+  border-radius: 50%;
+  background: rgba(52, 211, 153, 0.14);
+  color: #86efac;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.modal-done {
+  margin-top: 1.25rem;
+  border: 0;
+  cursor: pointer;
+}
+
+.contact-form {
+  max-width: none;
+  margin: 1.25rem 0 0;
+}
+
+.form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.form-field input,
+.form-field textarea {
+  min-height: 48px;
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.form-field textarea {
+  min-height: 140px;
+}
+
+.contact-submit {
+  min-height: 48px;
+}
+
+.contact-status {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 520px) {
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .modal-content {
+    border-radius: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-content {
+    animation: none;
+  }
+}
